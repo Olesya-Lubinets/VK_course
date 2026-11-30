@@ -18,4 +18,6 @@ data class ApplicationDTO(
     val ageRating: AgeRating?,
     val screenshotUrlList: List<String>?,
     val size: Float?,
+    val isInWishlist: Boolean = false,
+    val rating:Float?
 )

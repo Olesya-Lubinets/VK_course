@@ -21,6 +21,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.vk_course.R
 import com.example.vk_course.presentation.ApplicationViewModel
 import com.example.vk_course.presentation.AppDetailsState
+import com.example.vk_course.presentation.ApplicationDetailsViewModel
 import com.example.vk_course.presentation.MyToolBar
 import kotlinx.coroutines.launch
 
@@ -29,10 +30,11 @@ fun AppDetailsScreen(id: String, onAppClick: (String) -> Unit) {
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
-    val viewModel: ApplicationViewModel = hiltViewModel()
+    val viewModel: ApplicationDetailsViewModel = hiltViewModel()
 
     LaunchedEffect(id) {
-        viewModel.getById(id)
+            viewModel.observeAppDetails(id)
+            viewModel.refreshAppDetails(id)
     }
 
     val appState by viewModel.appByID.collectAsStateWithLifecycle()
