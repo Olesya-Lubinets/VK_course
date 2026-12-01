@@ -3,7 +3,7 @@ package com.example.vk_course.presentation
 import android.database.sqlite.SQLiteException
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.vk_course.data.repository.ApplicationIsNotFound
+import com.example.vk_course.domain.exceptions.ApplicationIsNotFound
 import com.example.vk_course.domain.model.Application
 import com.example.vk_course.domain.repository.ApplicationRepository
 import com.example.vk_course.presentation.appDetailsScreen.InstallState
@@ -93,7 +93,7 @@ class ApplicationDetailsViewModel @Inject constructor(private val repository: Ap
 
     fun toggleWishlist(app: Application) {
         viewModelScope.launch {
-            repository.toggleWishlist(app)
+            repository.toggleWishlist(app.id)
         }
     }
 
@@ -101,7 +101,11 @@ class ApplicationDetailsViewModel @Inject constructor(private val repository: Ap
         viewModelScope.launch {
             try {
                 repository.refreshAppDetails(id)
-            } catch (e:ApplicationIsNotFound) {
+            } catch (e: ApplicationIsNotFound) {
+                _appByID.value = AppDetailsState.Error
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
                 _appByID.value = AppDetailsState.Error
             }
         }

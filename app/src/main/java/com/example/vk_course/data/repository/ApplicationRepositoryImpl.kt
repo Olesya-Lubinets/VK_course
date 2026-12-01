@@ -4,9 +4,11 @@ package com.example.vk_course.data.repository
 import com.example.vk_course.data.remote.AppsAPIService
 import com.example.vk_course.data.ApplicationMapper
 import com.example.vk_course.data.local.ApplicationDao
+import com.example.vk_course.domain.exceptions.ApplicationIsNotFound
 import com.example.vk_course.domain.repository.ApplicationRepository
 import com.example.vk_course.domain.model.Application
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
@@ -29,9 +31,11 @@ class ApplicationRepositoryImpl @Inject constructor(
             }
     }
 
-    override suspend fun toggleWishlist(app: Application) {
-        val isInWishlist = app.isInWishlist
-        dbDao.updateWishlistStatus(app.id, !isInWishlist)
+    override suspend fun toggleWishlist(id: String) {
+        val currentEntity = dbDao.getByIDOnce(id)
+        currentEntity?.let {
+            dbDao.updateWishlistStatus(id, !it.isInWishlist)
+        }
     }
 
     override suspend fun refreshAppDetails(id: String) {
@@ -48,6 +52,5 @@ class ApplicationRepositoryImpl @Inject constructor(
     }
 }
 
-class ApplicationIsNotFound():Exception()
 
 

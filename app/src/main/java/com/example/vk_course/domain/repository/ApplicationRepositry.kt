@@ -6,6 +6,6 @@ import kotlinx.coroutines.flow.Flow
 interface ApplicationRepository {
     fun getAllApplications(): Flow<List<Application>>
     fun observeAppDetailsFromDB(id: String): Flow<Application?>
-    suspend fun toggleWishlist(app: Application)
+    suspend fun toggleWishlist(id: String)
     suspend fun refreshAppDetails(id: String)
 }
