@@ -7,7 +7,7 @@ import androidx.room.TypeConverters
 @TypeConverters(Converters::class)
 @Database(
     entities = [ApplicationDTO::class],
-    version = 5
+    version = 7
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun applicationDao(): ApplicationDao

@@ -15,6 +15,8 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.LaunchedEffect
@@ -24,18 +26,19 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.example.vk_course.R
 import com.example.vk_course.domain.model.getCategoryFromResources
 import com.example.vk_course.presentation.AppDetailsState
-import com.example.vk_course.presentation.ApplicationViewModel
+import com.example.vk_course.presentation.ApplicationDetailsViewModel
 import com.example.vk_course.presentation.DownloadEvent
 
 @Composable
 fun AppDetailsContent(
     currentAppState: AppDetailsState.Content,
     snackbarHostState: SnackbarHostState,
-    viewModel: ApplicationViewModel,
+    viewModel: ApplicationDetailsViewModel
 ) {
 
     LaunchedEffect(viewModel) {
@@ -54,6 +57,7 @@ fun AppDetailsContent(
     }
     val currentApp = currentAppState.application
     val installStatus = currentAppState.installState
+
 
     Column(
         modifier = Modifier
@@ -89,6 +93,18 @@ fun AppDetailsContent(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
+            }
+            val appIsFavorite = currentApp.isInWishlist
+            IconButton(
+                onClick = {
+                    viewModel.toggleWishlist(currentApp)
+                },
+            ) {
+                Icon(
+                    if (appIsFavorite) painterResource(R.drawable.selected)
+                    else painterResource(R.drawable.not_selected),
+                    contentDescription = "Button is app favorite"
+                )
             }
         }
 
@@ -165,3 +181,4 @@ fun AppDetailsContent(
     }
 
 }
+

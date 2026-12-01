@@ -48,7 +48,41 @@ object ApplicationMapper {
             developer = domain.developer,
             ageRating = domain.ageRating,
             screenshotUrlList = domain.screenshotUrlList,
-            size = domain.size
+            size = domain.size,
+            isInWishlist = domain.isInWishlist,
+            rating = domain.rating
+        )
+    }
+
+    fun toDB(apiDTO: ApplicationApiDTO) : ApplicationDTO {
+        return ApplicationDTO(
+            id = apiDTO.id,
+            iconUrl = apiDTO.iconUrl,
+            name = apiDTO.name,
+            description = apiDTO.description,
+            category = apiDTO.category.toCategory(),
+            developer = apiDTO.developer,
+            ageRating = if (apiDTO.ageRating >= 12) AgeRating.ADULTS else AgeRating.CHILDREN,
+            screenshotUrlList = apiDTO.screenshotUrlList,
+            size = apiDTO.size,
+            isInWishlist = false,
+            rating = null
+        )
+    }
+
+    fun toDomain(dbDTO:ApplicationDTO):Application {
+        return Application(
+            id =dbDTO.id,
+            iconUrl = dbDTO.iconUrl,
+            name = dbDTO.name,
+            description = dbDTO.description,
+            category = dbDTO.category,
+            developer = dbDTO.developer,
+            ageRating = dbDTO.ageRating,
+            screenshotUrlList =dbDTO.screenshotUrlList,
+            size = dbDTO.size,
+            rating = dbDTO.rating,
+            isInWishlist = dbDTO.isInWishlist
         )
     }
 }

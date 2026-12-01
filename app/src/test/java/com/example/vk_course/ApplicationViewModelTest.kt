@@ -4,6 +4,7 @@ import android.database.sqlite.SQLiteException
 import com.example.vk_course.data.ApplicationMapper
 import com.example.vk_course.domain.model.Application
 import com.example.vk_course.domain.repository.ApplicationRepository
+import com.example.vk_course.domain.repository.RatingRepository
 import com.example.vk_course.presentation.AppDetailsState
 import com.example.vk_course.presentation.AppListState
 import com.example.vk_course.presentation.ApplicationViewModel
@@ -33,6 +34,7 @@ class ApplicationViewModelTest {
 
     lateinit var viewModel: ApplicationViewModel
     lateinit var repository: ApplicationRepository
+    lateinit var ratingRepository: RatingRepository
     private val testDispatcher = UnconfinedTestDispatcher()
 
     @Before
@@ -40,7 +42,7 @@ class ApplicationViewModelTest {
         Dispatchers.setMain(testDispatcher)
         repository = mockk<ApplicationRepository>()
         every { repository.getAllApplications() } returns  flowOf(MockData.testAppListFromAPI.map { ApplicationMapper.toDomain(it) })
-        viewModel = ApplicationViewModel(repository)
+        viewModel = ApplicationViewModel(repository, ratingRepository)
     }
 
     @After
@@ -52,7 +54,7 @@ class ApplicationViewModelTest {
     fun `listOfApplications return AppListState Success if repository returns list of apps` () = runTest {
         val mockApplicationList = MockData.testAppListFromAPI.map { ApplicationMapper.toDomain(it) }
         val listWithRating = mockApplicationList.map { it.id to 3.5f }
-        coEvery { repository.loadRatingsInParallel(mockApplicationList.map { it.id })
+        coEvery { ratingRepository.loadRatingsInParallel(mockApplicationList.map { it.id })
         }  returns listWithRating
         val mapRating = listWithRating.toMap()
         val expectedAppList = mockApplicationList.map { it.copy(rating = mapRating[it.id])}
@@ -64,7 +66,7 @@ class ApplicationViewModelTest {
     @Test
     fun `listOfApplications return AppListState Error if repository throws exception` () = runTest {
         val mockApplicationList = MockData.testAppListFromAPI.map { ApplicationMapper.toDomain(it) }
-        coEvery { repository.loadRatingsInParallel(mockApplicationList.map { it.id })
+        coEvery { ratingRepository.loadRatingsInParallel(mockApplicationList.map { it.id })
         }  throws Exception()
         viewModel.listOfApplications.first()
         advanceUntilIdle()
